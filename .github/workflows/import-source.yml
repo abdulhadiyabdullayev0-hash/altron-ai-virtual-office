@@ -1,0 +1,26 @@
+name: import-source
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch source and commit
+        run: |
+          set -eu
+          URL=https://work-1-ylgwmlaicteyzupj.prod-runtime.all-hands.dev/static/altron-ai-virtual-office.zip
+          curl -fsSL -o /tmp/src.zip $URL
+          unzip -q /tmp/src.zip -d /tmp
+          rsync -a /tmp/altron-ai-virtual-office/ ./
+          git config user.email noreply@users.github.com
+          git config user.name "ALTRON AI"
+          git add -A
+          git commit -m "ALTRON AI Virtual Office — piksel-art ofis (HTML5 Canvas + FastAPI + Gemini)" || echo "nothing to commit"
+          git push
